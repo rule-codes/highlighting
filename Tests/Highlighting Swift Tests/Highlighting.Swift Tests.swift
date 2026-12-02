@@ -1,6 +1,7 @@
 #if Swift
     import Foundation
     import Highlighting_Swift
+    import Synchronization
     import Testing
 
     @Suite struct `Highlight Tests` {
@@ -36,10 +37,15 @@
 
     @MainActor @Suite struct `Resolution Tests` {
         @Test func `resolving references waits for the compiler without running the main run loop`() {
-            var ran = false
-            RunLoop.main.perform { ran = true }
+            let ran = Flag()
+            RunLoop.main.perform { ran.value.store(true, ordering: .relaxed) }
             _ = Highlighting.Swift.lines(of: Harbor.content, in: Harbor.project)
-            #expect(!ran)
+            let ranDuringResolution = ran.value.load(ordering: .relaxed)
+            #expect(!ranDuringResolution)
+        }
+
+        final class Flag: Sendable {
+            let value = Atomic(false)
         }
     }
 #endif
