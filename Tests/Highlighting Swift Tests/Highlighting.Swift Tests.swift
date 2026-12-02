@@ -4,8 +4,16 @@
     import Synchronization
     import Testing
 
+    #if canImport(SwiftUI)
+        let canResolveSwiftUI = true
+    #else
+        let canResolveSwiftUI = false
+    #endif
+
     @Suite struct `Highlight Tests` {
-        @Test func `every word of Harbor's ContentView has the role Xcode 27.2 draws it in`() {
+        /// Harbor imports SwiftUI, so its roles resolve only where an SDK declares SwiftUI.
+        @Test(.enabled(if: canResolveSwiftUI))
+        func `every word of Harbor's ContentView has the role Xcode 27.2 draws it in`() {
             let lines = Highlighting.Swift.lines(of: Harbor.content, in: Harbor.project)
             let words = lines.enumerated().flatMap { line in
                 line.element.filter { $0.text.contains { !$0.isWhitespace } }.map { "\(line.offset + 1) \($0.text) \($0.role)" }
