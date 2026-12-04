@@ -22,10 +22,10 @@ let package = Package(
             name: "Highlighting Swift",
             dependencies: [
                 .target(name: "Highlighting"),
-                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Swift"])),
-                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Swift"])),
-                .product(name: "File System", package: "file-system", condition: .when(traits: ["Swift"])),
-                .product(name: "Process", package: "process", condition: .when(traits: ["Swift"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "File System", package: "file-system"),
+                .product(name: "Process", package: "process"),
             ]
         ),
         .testTarget(
