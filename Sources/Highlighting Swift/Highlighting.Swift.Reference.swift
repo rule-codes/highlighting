@@ -102,7 +102,7 @@
             do throws(File_System::File.Path.Error) {
                 let path = try File_System::File.Path(file)
                 do throws(File_System::File.System.Read.Full.Error) {
-                    let bytes = try File_System::File(path).read.ifExists() ?? []
+                    let bytes = try File_System::File(path).read.existing() ?? []
                     return Swift::String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
                 } catch {
                     return ""
