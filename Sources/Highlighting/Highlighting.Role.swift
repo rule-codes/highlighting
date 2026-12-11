@@ -1,5 +1,4 @@
 extension Highlighting {
-    /// What a token is to the reader.
     public enum Role: Sendable, Hashable, CaseIterable {
         case plain
         case keyword

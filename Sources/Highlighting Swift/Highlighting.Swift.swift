@@ -3,14 +3,10 @@
     import SwiftSyntax
 
     extension Highlighting {
-        /// Swift source cut into tokens by role, in the context of the project it belongs to.
         public enum Swift {}
     }
 
     extension Highlighting.Swift {
-        /// The lines of `shown`, each a run of tokens whose texts join back into the line.
-        ///
-        /// `project` is every file the compiler needs to resolve the names in `shown`, `shown` among them.
         public static func lines(of shown: File, in project: [File]) -> [[Highlighting.Token]] {
             let tree = Parser.parse(source: shown.text)
             let classifier = Classifier(

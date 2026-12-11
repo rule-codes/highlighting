@@ -1,5 +1,4 @@
 extension Highlighting {
-    /// A run of source text and the role it plays.
     public struct Token: Sendable, Hashable {
         public var text: String
         public var role: Role

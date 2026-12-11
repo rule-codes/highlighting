@@ -11,7 +11,6 @@
     #endif
 
     @Suite struct `Highlight Tests` {
-        /// Harbor imports SwiftUI, so its roles resolve only where an SDK declares SwiftUI.
         @Test(.enabled(if: canResolveSwiftUI))
         func `every word of Harbor's ContentView has the role Xcode 27.2 draws it in`() {
             let lines = Highlighting.Swift.lines(of: Harbor.content, in: Harbor.project)
