@@ -40,6 +40,20 @@
             let lines = Highlighting.Swift.lines(of: Harbor.content, in: Harbor.project)
             #expect(lines.map { $0.map(\.text).joined() }.joined(separator: "\n") == Harbor.content.text)
         }
+
+        @Test func `source alone is highlighted from its syntax, with no compiler`() {
+            let source = "// A tide.\nstruct Tide { let height = 2 }\nlet low = Tide().height.formatted(\"ebb\")"
+            let lines = Highlighting.Swift.lines(of: source)
+            #expect(lines.map { $0.map(\.text).joined() }.joined(separator: "\n") == source)
+            let roles = Dictionary(lines.joined().map { ($0.text, $0.role) }, uniquingKeysWith: { first, _ in first })
+            #expect(roles["// A tide."] == .comment)
+            #expect(roles["struct"] == .keyword)
+            #expect(roles["Tide"] == .declarationType)
+            #expect(roles["2"] == .number)
+            #expect(roles["ebb"] == .string)
+            #expect(roles["formatted"] == .systemMember)
+            #expect(roles["low"] == .declarationOther)
+        }
     }
 
     @MainActor @Suite struct `Resolution Tests` {

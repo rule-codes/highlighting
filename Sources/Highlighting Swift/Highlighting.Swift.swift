@@ -14,6 +14,20 @@
                 types: Set(project.flatMap { Self.types(declaredIn: Parser.parse(source: $0.text)) }),
                 references: Reference.resolve(shown, in: project)
             )
+            return lines(of: tree, by: classifier)
+        }
+
+        public static func lines(of source: String) -> [[Highlighting.Token]] {
+            let tree = Parser.parse(source: source)
+            let classifier = Classifier(
+                converter: SourceLocationConverter(fileName: "", tree: tree),
+                types: Set(Self.types(declaredIn: tree)),
+                references: [:]
+            )
+            return lines(of: tree, by: classifier)
+        }
+
+        static func lines(of tree: SourceFileSyntax, by classifier: Classifier) -> [[Highlighting.Token]] {
             var tokens: [Highlighting.Token] = []
             for token in tree.tokens(viewMode: .sourceAccurate) {
                 tokens += trivia(token.leadingTrivia)

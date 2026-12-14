@@ -66,7 +66,8 @@
             let location = token.startLocation(converter: classifier.converter)
             guard let reference = classifier.references[Highlighting.Swift.Reference.Position(line: location.line, column: location.column)] else {
                 if classifier.types.contains(token.text) { return .projectType }
-                return token.text.first?.isUppercase == true ? .systemType : .plain
+                if token.text.first?.isUppercase == true { return .systemType }
+                return token.parent?.parent?.is(MemberAccessExprSyntax.self) == true ? .systemMember : .plain
             }
             let type = token.text.first?.isUppercase == true
             switch reference.kind {
