@@ -42,7 +42,7 @@
             if let with = path.firstRange(of: " [with") { path = Swift::String(path[..<with.lowerBound]) }
             if let at = path.firstIndex(of: "@") { path = Swift::String(path[..<at]) }
             if module == "main" { return path.contains("<anonymous>") || path.contains("closure") ? .local : .project }
-            return .system(emitted: interfaces.emitted(module: module, path: path))
+            return .system(emitted: interfaces.emitted(module: module, declaration: path))
         }
 
         static func value(after start: Swift::String, until end: Character, in line: Substring) -> Swift::String? {
@@ -98,15 +98,18 @@
             }
         }
 
-        static func read(_ file: Swift::String) -> Swift::String {
+        static func read(_ file: File_System::File.Path) -> Swift::String {
+            do throws(File_System::File.System.Read.Full.Error) {
+                let bytes = try File_System::File(file).read.existing() ?? []
+                return Swift::String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
+            } catch {
+                return ""
+            }
+        }
+
+        static func read(_ location: Swift::String) -> Swift::String {
             do throws(File_System::File.Path.Error) {
-                let path = try File_System::File.Path(file)
-                do throws(File_System::File.System.Read.Full.Error) {
-                    let bytes = try File_System::File(path).read.existing() ?? []
-                    return Swift::String(decoding: bytes.map(\.bitPattern), as: UTF8.self)
-                } catch {
-                    return ""
-                }
+                return read(try File_System::File.Path(location))
             } catch {
                 return ""
             }

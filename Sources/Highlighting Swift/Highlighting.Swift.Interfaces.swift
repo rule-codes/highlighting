@@ -11,12 +11,12 @@
     }
 
     extension Highlighting.Swift.Interfaces {
-        mutating func emitted(module: String, path: String) -> Bool { Self.emitted(&self, module: module, path: path) }
+        mutating func emitted(module: String, declaration: String) -> Bool { Self.emitted(&self, module: module, declaration: declaration) }
 
-        static func emitted(_ interfaces: inout Self, module: String, path: String) -> Bool {
-            guard let dot = Self.split(path) else { return false }
-            let context = String(path[..<dot]).replacing(" extension", with: "")
-            let member = String(path[path.index(after: dot)...])
+        static func emitted(_ interfaces: inout Self, module: String, declaration: String) -> Bool {
+            guard let dot = Self.split(declaration) else { return false }
+            let context = String(declaration[..<dot]).replacing(" extension", with: "")
+            let member = String(declaration[declaration.index(after: dot)...])
             let name = String(member.prefix { $0 != "(" })
             let labels = member.contains("(") ? member.drop { $0 != "(" }.dropFirst().dropLast().split(separator: ":").map(String.init) : nil
             let tree = Parser.parse(source: Self.declarations(&interfaces, in: module, naming: name))
@@ -40,14 +40,13 @@
             if let cached = interfaces.texts[module] {
                 text = cached
             } else {
-                let directory = "\(interfaces.sdk)/System/Library/Frameworks/\(module).framework/Modules/\(module).swiftmodule"
-                let read = Highlighting.Swift.Reference.read("\(directory)/\(interfaces.triple).swiftinterface")
-                if read.isEmpty, interfaces.triple.hasPrefix("arm64-") {
-                    let triple = "arm64e-\(interfaces.triple.dropFirst("arm64-".count))"
-                    text = Highlighting.Swift.Reference.read("\(directory)/\(triple).swiftinterface")
-                } else {
-                    text = read
-                }
+                let read = Self.read(interfaces, module: module, triple: interfaces.triple)
+                text =
+                    if read.isEmpty, interfaces.triple.hasPrefix("arm64-") {
+                        Self.read(interfaces, module: module, triple: "arm64e-\(interfaces.triple.dropFirst("arm64-".count))")
+                    } else {
+                        read
+                    }
                 interfaces.texts[module] = text
             }
             var chunks: [[Substring]] = []
@@ -64,11 +63,15 @@
                 .joined(separator: "\n")
         }
 
-        static func split(_ path: String) -> String.Index? {
+        static func read(_ interfaces: Self, module: String, triple: String) -> String {
+            Highlighting.Swift.Reference.read("\(interfaces.sdk)/System/Library/Frameworks/\(module).framework/Modules/\(module).swiftmodule/\(triple).swiftinterface")
+        }
+
+        static func split(_ declaration: String) -> String.Index? {
             var depth = 0
             var last: String.Index?
-            for index in path.indices {
-                switch path[index] {
+            for index in declaration.indices {
+                switch declaration[index] {
                 case "(": depth += 1
                 case ")": depth -= 1
                 case "." where depth == 0: last = index
