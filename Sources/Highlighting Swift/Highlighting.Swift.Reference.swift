@@ -10,6 +10,9 @@
 
     extension Highlighting.Swift.Reference {
         static func resolve(_ shown: Highlighting.Swift.File, in project: [Highlighting.Swift.File]) -> [Position: Self] {
+            guard project.contains(where: { $0.name == shown.name }) else { return [:] }
+            guard let sdk = run(["--sdk", "macosx", "--show-sdk-path"], in: nil).stdout.split(whereSeparator: \.isNewline).first.map(Swift::String.init)
+            else { return [:] }
             let directory: File_System::File.Path
             do throws(File_System::File.Path.Temporary.Error) {
                 directory = try File_System::File.Path.Temporary.unique(prefix: "highlighting-")
@@ -18,7 +21,6 @@
             }
             defer { remove(directory) }
             guard create(directory), project.allSatisfy({ write($0.text, to: $0.name, in: directory) }) else { return [:] }
-            let sdk = run(["--sdk", "macosx", "--show-sdk-path"], in: directory).stdout.split(whereSeparator: \.isNewline).first.map(Swift::String.init) ?? ""
             let target = run(["swiftc", "-print-target-info"], in: directory).stdout
             let dump = run(["swiftc", "-dump-ast", "-sdk", sdk] + project.map(\.name), in: directory)
             var interfaces = Highlighting.Swift.Interfaces(sdk: sdk, triple: value(after: "\"moduleTriple\": \"", until: "\"", in: Substring(target)) ?? "")
@@ -51,7 +53,7 @@
             return Swift::String(rest.prefix { $0 != end })
         }
 
-        static func run(_ arguments: [Swift::String], in directory: File_System::File.Path) -> (stdout: Swift::String, stderr: Swift::String) {
+        static func run(_ arguments: [Swift::String], in directory: File_System::File.Path?) -> (stdout: Swift::String, stderr: Swift::String) {
             let configuration = Process::Process.Spawn.Configuration(
                 executable: "/usr/bin/xcrun",
                 arguments: arguments,

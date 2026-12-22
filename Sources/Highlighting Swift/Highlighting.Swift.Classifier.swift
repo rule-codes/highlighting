@@ -3,7 +3,7 @@
 
     extension Highlighting.Swift {
         struct Classifier {
-            let converter: SourceLocationConverter
+            let converter: SourceLocationConverter?
             let types: Set<String>
             let references: [Reference.Position: Reference]
         }
@@ -63,8 +63,9 @@
         }
 
         static func reference(_ classifier: Self, _ token: TokenSyntax) -> Highlighting.Role {
-            let location = token.startLocation(converter: classifier.converter)
-            guard let reference = classifier.references[Highlighting.Swift.Reference.Position(line: location.line, column: location.column)] else {
+            guard let location = classifier.converter.map({ token.startLocation(converter: $0) }),
+                let reference = classifier.references[Highlighting.Swift.Reference.Position(line: location.line, column: location.column)]
+            else {
                 if classifier.types.contains(token.text) { return .projectType }
                 if token.text.first?.isUppercase == true { return .systemType }
                 return token.parent?.parent?.is(MemberAccessExprSyntax.self) == true ? .systemMember : .plain
