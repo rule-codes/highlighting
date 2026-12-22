@@ -1,4 +1,4 @@
-#if Swift
+#if Swift && os(macOS)
     import SwiftParser
     import SwiftSyntax
 

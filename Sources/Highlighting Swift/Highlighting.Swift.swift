@@ -55,7 +55,7 @@
         }
 
         static func append(_ text: String, role: Highlighting.Role, to lines: inout [[Highlighting.Token]]) {
-            var rest = text[...]
+            var rest = Substring(text)
             while let newline = rest.firstIndex(of: "\n") {
                 appendToLast(String(rest[..<newline]), role: role, of: &lines)
                 lines.append([])

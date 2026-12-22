@@ -1,12 +1,13 @@
 #if Swift
-    import File_System
-    import Process
-
     extension Highlighting.Swift {
         struct Reference: Sendable, Equatable {
             var kind: Kind
         }
     }
+#endif
+#if Swift && os(macOS)
+    import File_System
+    import Process
 
     extension Highlighting.Swift.Reference {
         static func resolve(_ shown: Highlighting.Swift.File, in project: [Highlighting.Swift.File]) -> [Position: Self] {

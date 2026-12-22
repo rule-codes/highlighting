@@ -17,10 +17,15 @@
             case .keyword: .keyword
             case .stringQuote, .stringSegment, .multilineStringQuote, .rawStringPoundDelimiter, .singleQuote: .string
             case .integerLiteral, .floatLiteral: .number
-            case .atSign: token.nextToken(viewMode: .sourceAccurate).map { Self.role(classifier, of: $0) } ?? .plain
+            case .atSign: Self.attribute(classifier, token)
             case .identifier, .dollarIdentifier: Self.identifier(classifier, token)
             default: .plain
             }
+        }
+
+        static func attribute(_ classifier: Self, _ sign: TokenSyntax) -> Highlighting.Role {
+            guard let name = sign.nextToken(viewMode: .sourceAccurate) else { return .plain }
+            return Self.role(classifier, of: name)
         }
 
         static func identifier(_ classifier: Self, _ token: TokenSyntax) -> Highlighting.Role {
