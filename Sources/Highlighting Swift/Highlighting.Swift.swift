@@ -83,8 +83,8 @@
         }
 
         static func declaresType(_ node: Syntax) -> Bool {
-            node.is(StructDeclSyntax.self) || node.is(ClassDeclSyntax.self) || node.is(EnumDeclSyntax.self) || node.is(ActorDeclSyntax.self)
-                || node.is(ProtocolDeclSyntax.self) || node.is(TypeAliasDeclSyntax.self)
+            let namedGroup = node.asProtocol((any DeclGroupSyntax).self) != nil && node.asProtocol((any NamedDeclSyntax).self) != nil
+            return namedGroup || node.is(TypeAliasDeclSyntax.self)
         }
     }
 #endif

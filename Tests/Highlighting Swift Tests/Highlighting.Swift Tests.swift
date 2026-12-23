@@ -54,6 +54,25 @@
             #expect(roles["formatted"] == .systemMember)
             #expect(roles["low"] == .declarationOther)
         }
+
+        @Test func `a struct, class, enum, actor, protocol and typealias colour their name as a declared type, and nothing else does`() {
+            let cases: [(source: String, declares: Bool)] = [
+                ("struct A {}", true),
+                ("class A {}", true),
+                ("enum A {}", true),
+                ("actor A {}", true),
+                ("protocol A {}", true),
+                ("typealias A = Int", true),
+                ("extension A {}", false),
+                ("associatedtype A", false),
+                ("func A() {}", false),
+                ("macro A() = #externalMacro(module: \"m\", type: \"t\")", false),
+            ]
+            for (source, declares) in cases {
+                let role = Highlighting.Swift.lines(of: source).joined().first { $0.text == "A" }?.role
+                #expect((role == .declarationType) == declares, "\(source) has the role \(String(describing: role))")
+            }
+        }
     }
 
     @MainActor @Suite struct `Resolution Tests` {
