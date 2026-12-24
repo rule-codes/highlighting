@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/highlighting", branch: "main")`
 - `.product(name: "Highlighting", package: "highlighting")`
-- `.product(name: "Highlighting Swift", package: "highlighting")`
+- `.product(name: "Highlighting Swift", package: "highlighting")`, which needs `traits: ["Swift"]` on the `.package` line
 
 ## Products
 
