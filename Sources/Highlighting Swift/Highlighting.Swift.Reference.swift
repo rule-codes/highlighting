@@ -91,7 +91,7 @@
             do throws(File_System::File.Path.Error) {
                 let path = directory.appending(try File_System::File.Path(name))
                 do throws(File_System::File.System.Write.Atomic.Error) {
-                    try File_System::File(path).write.atomic(contentsOf: Array(text.utf8).map(Byte.init(bitPattern:)))
+                    try File_System::File(path).write.atomic(contentsOf: text.utf8.map(Byte.init(bitPattern:)))
                     return true
                 } catch {
                     return false
