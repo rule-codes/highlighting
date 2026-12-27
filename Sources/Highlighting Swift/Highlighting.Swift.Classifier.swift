@@ -34,7 +34,7 @@
             if Highlighting.Swift.declaresType(parent) { return .declarationType }
             if parent.is(FunctionDeclSyntax.self) { return .declarationOther }
             if parent.is(IdentifierPatternSyntax.self) { return Self.member(parent) ? .declarationOther : .plain }
-            if let label = parent.as(LabeledExprSyntax.self), label.label == token { return Self.labelled(classifier, label) }
+            if let label = parent.as(LabeledExprSyntax.self) { return Self.labelled(classifier, label) }
             if parent.is(IdentifierTypeSyntax.self) || parent.is(MemberTypeSyntax.self) {
                 if parent.parent?.is(AttributeSyntax.self) == true {
                     return classifier.types.contains(token.text) ? .projectType : .systemMember
@@ -47,7 +47,7 @@
 
         static func member(_ pattern: Syntax) -> Bool {
             var node = pattern.parent
-            while let current = node {
+            while let current = node, !current.is(CodeBlockItemSyntax.self) {
                 if current.is(VariableDeclSyntax.self) {
                     return current.parent?.is(MemberBlockItemSyntax.self) == true || current.parent?.parent?.parent?.is(SourceFileSyntax.self) == true
                 }

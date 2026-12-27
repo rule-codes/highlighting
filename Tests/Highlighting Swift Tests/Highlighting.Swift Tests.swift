@@ -55,6 +55,44 @@
             #expect(roles["low"] == .declarationOther)
         }
 
+        @Test(
+            arguments: [
+                ("struct Tide { var height = 2 }", "height", .declarationOther),
+                ("let low = 2", "low", .declarationOther),
+                ("func ebb() { let low = 2 }", "low", .plain),
+                ("for low in tides {}", "low", .plain),
+                ("struct Tide { var height: Int { if let low { 1 } else { 0 } } }", "low", .plain),
+                ("let low: Tide\nstruct Tide {}", "Tide", .projectType),
+                ("let low: Int", "Int", .systemType),
+                ("@Tidal var low: Int\nstruct Tidal {}", "Tidal", .projectType),
+                ("@State var low: Int", "State", .systemMember),
+                ("let low = Tide()\nstruct Tide {}", "Tide", .projectType),
+                ("let low = Text()", "Text", .systemType),
+                ("let low = Tide(height: 2)\nstruct Tide {}", "height", .projectLabel),
+                ("let low = Text(height: 2)", "height", .systemMember),
+                ("let low = ebb(height: 2)", "height", .plain),
+                ("let low = (height: 2)", "height", .plain),
+            ] as [(source: String, word: String, role: Highlighting.Role)]
+        )
+        func `a word takes its role from where it stands and from the types the source declares`(source: String, word: String, role: Highlighting.Role) {
+            #expect(Highlighting.Swift.lines(of: source).joined().first { $0.text == word }?.role == role)
+        }
+
+        @Test func `a type another file of the project declares is a project type`() {
+            let shown = Highlighting.Swift.File(name: "Low.swift", text: "let low: Tide")
+            let lines = Highlighting.Swift.lines(of: shown, in: [Highlighting.Swift.File(name: "Tide.swift", text: "struct Tide {}")])
+            #expect(lines.joined().first { $0.text == "Tide" }?.role == .projectType)
+        }
+
+        @Test func `a comment over several lines is a comment on each`() {
+            #expect(
+                Highlighting.Swift.lines(of: "/* ebb\nflow */") == [
+                    [Highlighting.Token(text: "/* ebb", role: .comment)],
+                    [Highlighting.Token(text: "flow */", role: .comment)],
+                ]
+            )
+        }
+
         @Test func `a struct, class, enum, actor, protocol and typealias colour their name as a declared type, and nothing else does`() {
             let cases: [(source: String, declares: Bool)] = [
                 ("struct A {}", true),

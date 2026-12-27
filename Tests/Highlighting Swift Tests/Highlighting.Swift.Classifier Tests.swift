@@ -26,5 +26,11 @@
                 .map(\.role)
             #expect(roles == [.projectMember, .plain, .systemMember, .plain, .systemType])
         }
+
+        @Test func `an at sign or a name that stands in no source is plain`() {
+            let classifier = Highlighting.Swift.Classifier(converter: nil, types: ["Tide"], references: [:])
+            #expect(classifier.role(of: .atSignToken()) == .plain)
+            #expect(classifier.role(of: .identifier("Tide")) == .plain)
+        }
     }
 #endif

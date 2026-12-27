@@ -15,14 +15,14 @@
             }
             #if os(macOS)
                 let references = Reference.resolve(shown, in: project)
+                let classifier = Classifier(
+                    converter: references.isEmpty ? nil : SourceLocationConverter(fileName: shown.name, tree: tree),
+                    types: types,
+                    references: references
+                )
             #else
-                let references: [Reference.Position: Reference] = [:]
+                let classifier = Classifier(converter: nil, types: types, references: [:])
             #endif
-            let classifier = Classifier(
-                converter: references.isEmpty ? nil : SourceLocationConverter(fileName: shown.name, tree: tree),
-                types: types,
-                references: references
-            )
             return lines(of: tree, by: classifier)
         }
 
@@ -34,41 +34,14 @@
         }
 
         static func lines(of tree: SourceFileSyntax, by classifier: Classifier) -> [[Highlighting.Token]] {
-            var lines: [[Highlighting.Token]] = [[]]
+            var lines = Lines()
             for token in tree.tokens(viewMode: .sourceAccurate) {
-                append(token.leadingTrivia, to: &lines)
-                append(token.text, role: classifier.role(of: token), to: &lines)
-                append(token.trailingTrivia, to: &lines)
+                lines.append(token.leadingTrivia)
+                lines.append(token.text, role: classifier.role(of: token))
+                lines.append(token.trailingTrivia)
             }
-            return lines
-        }
-
-        static func append(_ trivia: Trivia, to lines: inout [[Highlighting.Token]]) {
-            for piece in trivia.pieces {
-                var text = ""
-                piece.write(to: &text)
-                switch piece {
-                case .lineComment, .blockComment, .docLineComment, .docBlockComment: append(text, role: .comment, to: &lines)
-                default: append(text, role: .plain, to: &lines)
-                }
-            }
-        }
-
-        static func append(_ text: String, role: Highlighting.Role, to lines: inout [[Highlighting.Token]]) {
-            var rest = Substring(text)
-            while let newline = rest.firstIndex(of: "\n") {
-                appendToLast(String(rest[..<newline]), role: role, of: &lines)
-                lines.append([])
-                rest = rest[rest.index(after: newline)...]
-            }
-            appendToLast(String(rest), role: role, of: &lines)
-        }
-
-        static func appendToLast(_ text: String, role: Highlighting.Role, of lines: inout [[Highlighting.Token]]) {
-            guard !text.isEmpty else { return }
-            let last = lines.index(before: lines.endIndex)
-            if lines[last].isEmpty { lines[last].reserveCapacity(16) }
-            lines[last].append(Highlighting.Token(text: text, role: role))
+            lines.ended.append(lines.last)
+            return lines.ended
         }
 
         static func insertTypes(declaredIn tree: SourceFileSyntax, into types: inout Set<String>) {
